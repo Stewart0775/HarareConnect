@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Harare Heritage — Discover Zimbabwe</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+  /* ===== RESET & VARIABLES ===== */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --clay:    #C4622D;
+    --amber:   #E8943A;
+    --gold:    #F5C842;
+    --forest:  #2D4A3E;
+    --leaf:    #4A7C59;
+    --cream:   #FAF4E8;
+    --dark:    #1A1208;
+    --bark:    #6B4C2A;
+    --smoke:   #F0EAD8;
+    --white:   #FFFFFF;
+    --shadow:  rgba(26,18,8,0.15);
+    --r: 14px;
+    --r-sm: 8px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Outfit', sans-serif;
+    background: var(--cream);
+    color: var(--dark);
+    overflow-x: hidden;
+  }
+
+  /* ===== LOADER ===== */
+  #loader {
+    position: fixed; inset: 0; z-index: 9999;
+    background: var(--forest);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    transition: opacity 0.6s ease, visibility 0.6s;
+  }
+  #loader.hidden { opacity: 0; visibility: hidden; }
+  .loader-symbol {
+    font-size: 3rem; animation: spin 1.5s linear infinite;
+  }
+  .loader-text {
+    font-family: 'Playfair Display', serif;
+    color: var(--gold); font-size: 1.4rem; margin-top: 1rem;
+    letter-spacing: 0.1em;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ===== NAV ===== */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(45,74,62,0.95);
+    backdrop-filter: blur(12px);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0.9rem 1.4rem;
+    box-shadow: 0 2px 20px var(--shadow);
+  }
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    color: var(--gold); font-size: 1.25rem; font-weight: 900;
+    text-decoration: none; letter-spacing: 0.03em;
+  }
+  .nav-logo span { color: var(--amber); }
+  .nav-menu {
+    display: flex; gap: 0.4rem;
+  }
+  .nav-menu a {
+    color: var(--cream); font-size: 0.78rem; font-weight: 500;
+    text-decoration: none; padding: 0.4rem 0.75rem;
+    border-radius: 20px; transition: background 0.2s, color 0.2s;
+    letter-spacing: 0.04em; text-transform: uppercase;
+  }
+  .nav-menu a:hover { background: var(--clay); color: var(--white); }
+  .hamburger {
+    display: none; flex-direction: column; gap: 5px; cursor: pointer;
+    background: none; border: none; padding: 4px;
+  }
+  .hamburger span {
+    display: block; width: 24px; height: 2px;
+    background: var(--gold); border-radius: 2px; transition: all 0.3s;
+  }
+  .mobile-nav {
+    display: none; position: fixed; top: 60px; left: 0; right: 0; z-index: 99;
+    background: var(--forest); flex-direction: column;
+    padding: 1rem; gap: 0.5rem;
+    box-shadow: 0 8px 30px var(--shadow);
+  }
+  .mobile-nav.open { display: flex; }
+  .mobile-nav a {
+    color: var(--cream); text-decoration: none; font-size: 1rem;
+    padding: 0.75rem 1rem; border-radius: var(--r-sm);
+    text-transform: uppercase; letter-spacing: 0.06em; font-weight: 500;
+    transition: background 0.2s;
+  }
+  .mobile-nav a:hover { background: var(--clay); }
+
+  /* ===== HERO ===== */
+  .hero {
+    min-height: 100svh;
+    background:
+      linear-gradient(to bottom, rgba(26,18,8,0.55) 0%, rgba(45,74,62,0.7) 100%),
+      url('https://images.unsplash.com/photo-1580466052567-b48f1c4bc23d?w=1400&q=80') center/cover no-repeat;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 6rem 1.5rem 4rem;
+    position: relative;
+  }
+  .hero::after {
+    content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 80px;
+    background: linear-gradient(to top, var(--cream), transparent);
+  }
+  .hero-badge {
+    background: var(--clay); color: var(--white);
+    font-size: 0.7rem; font-weight: 600; letter-spacing: 0.15em;
+    text-transform: uppercase; padding: 0.4rem 1.2rem; border-radius: 20px;
+    margin-bottom: 1.5rem; display: inline-block;
+    animation: fadeUp 0.8s ease both;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.6rem, 9vw, 5.5rem); font-weight: 900;
+    color: var(--white); line-height: 1.05;
+    margin-bottom: 1.2rem;
+    animation: fadeUp 0.9s 0.1s ease both;
+  }
+  .hero h1 em { color: var(--gold); font-style: italic; }
+  .hero p {
+    font-size: clamp(1rem, 2.5vw, 1.2rem); color: rgba(255,255,255,0.85);
+    max-width: 560px; line-height: 1.7;
+    margin-bottom: 2.5rem;
+    animation: fadeUp 1s 0.2s ease both;
+  }
+  .hero-ctas {
+    display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;
+    animation: fadeUp 1s 0.3s ease both;
+  }
+  .btn-primary {
+    background: var(--clay); color: var(--white);
+    padding: 0.85rem 2rem; border-radius: 50px; font-size: 0.95rem;
+    font-weight: 600; text-decoration: none; border: none; cursor: pointer;
+    transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+    box-shadow: 0 4px 18px rgba(196,98,45,0.4);
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    font-family: 'Outfit', sans-serif;
+  }
+  .btn-primary:hover { background: var(--amber); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(196,98,45,0.5); }
+  .btn-outline {
+    background: transparent; color: var(--white);
+    border: 2px solid rgba(255,255,255,0.6);
+    padding: 0.85rem 2rem; border-radius: 50px; font-size: 0.95rem;
+    font-weight: 600; text-decoration: none; cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+    font-family: 'Outfit', sans-serif;
+  }
+  .btn-outline:hover { background: rgba(255,255,255,0.12); border-color: var(--white); }
+
+  .hero-stats {
+    position: absolute; bottom: 90px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 2.5rem;
+    animation: fadeUp 1s 0.5s ease both;
+  }
+  .stat { text-align: center; }
+  .stat-num { font-family: 'Playfair Display', serif; font-size: 1.8rem; color: var(--gold); font-weight: 900; }
+  .stat-label { font-size: 0.7rem; color: rgba(255,255,255,0.75); text-transform: uppercase; letter-spacing: 0.1em; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(28px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ===== SECTION SHARED ===== */
+  section { padding: 5rem 1.2rem; }
+  .section-label {
+    font-size: 0.72rem; font-weight: 600; letter-spacing: 0.18em;
+    text-transform: uppercase; color: var(--clay);
+    margin-bottom: 0.6rem; display: block;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 5vw, 2.8rem); font-weight: 900;
+    line-height: 1.15; margin-bottom: 1rem;
+  }
+  .section-sub {
+    font-size: 1rem; color: #5a4a34; line-height: 1.7;
+    max-width: 540px; margin-bottom: 2.5rem;
+  }
+  .container { max-width: 1100px; margin: 0 auto; }
+
+  /* ===== CATEGORIES ===== */
+  #explore { background: var(--cream); }
+  .cat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.4rem;
+  }
+  .cat-card {
+    border-radius: var(--r); overflow: hidden;
+    position: relative; cursor: pointer;
+    box-shadow: 0 4px 20px var(--shadow);
+    transition: transform 0.3s, box-shadow 0.3s;
+    aspect-ratio: 4/3;
+  }
+  .cat-card:hover { transform: translateY(-6px); box-shadow: 0 12px 36px rgba(26,18,8,0.22); }
+  .cat-card img {
+    width: 100%; height: 100%; object-fit: cover;
+    transition: transform 0.5s ease;
+  }
+  .cat-card:hover img { transform: scale(1.07); }
+  .cat-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(26,18,8,0.8) 0%, rgba(26,18,8,0.1) 60%);
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 1.4rem;
+  }
+  .cat-icon { font-size: 2rem; margin-bottom: 0.4rem; }
+  .cat-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem; font-weight: 700; color: var(--white);
+    margin-bottom: 0.25rem;
+  }
+  .cat-count { font-size: 0.78rem; color: var(--gold); font-weight: 500; }
+  .cat-card.featured { grid-column: span 2; }
+  @media (max-width: 640px) { .cat-card.featured { grid-column: span 1; } }
+
+  /* ===== LISTINGS ===== */
+  #listings { background: var(--smoke); }
+  .filter-bar {
+    display: flex; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 2rem;
+  }
+  .filter-btn {
+    padding: 0.5rem 1.2rem; border-radius: 24px; border: 2px solid var(--bark);
+    background: transparent; cursor: pointer; font-size: 0.82rem;
+    font-weight: 500; color: var(--bark); transition: all 0.2s;
+    font-family: 'Outfit', sans-serif;
+  }
+  .filter-btn.active, .filter-btn:hover {
+    background: var(--clay); color: var(--white); border-color: var(--clay);
+  }
+  .listings-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+    gap: 1.4rem;
+  }
+  .listing-card {
+    background: var(--white); border-radius: var(--r);
+    overflow: hidden; box-shadow: 0 2px 16px var(--shadow);
+    transition: transform 0.3s, box-shadow 0.3s;
+    display: flex; flex-direction: column;
+  }
+  .listing-card:hover { transform: translateY(-4px); box-shadow: 0 10px 30px rgba(26,18,8,0.18); }
+  .listing-img {
+    width: 100%; aspect-ratio: 16/10; object-fit: cover;
+    display: block;
+  }
+  .listing-body { padding: 1.1rem 1.2rem; flex: 1; display: flex; flex-direction: column; }
+  .listing-tag {
+    font-size: 0.68rem; font-weight: 600; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--white);
+    background: var(--leaf); border-radius: 20px;
+    padding: 0.2rem 0.7rem; display: inline-block; margin-bottom: 0.6rem;
+    width: fit-content;
+  }
+  .listing-tag.food { background: var(--amber); }
+  .listing-tag.spiritual { background: var(--forest); }
+  .listing-tag.dried { background: var(--bark); }
+  .listing-name {
+    font-family: 'Playfair Display', serif; font-size: 1.15rem;
+    font-weight: 700; margin-bottom: 0.4rem; line-height: 1.3;
+  }
+  .listing-desc {
+    font-size: 0.86rem; color: #6b5a44; line-height: 1.6;
+    flex: 1; margin-bottom: 1rem;
+  }
+  .listing-footer {
+    display: flex; align-items: center; justify-content: space-between;
+    border-top: 1px solid var(--smoke); padding-top: 0.9rem; margin-top: auto;
+  }
+  .listing-price {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem; font-weight: 700; color: var(--clay);
+  }
+  .listing-price span { font-size: 0.72rem; color: #888; font-family: 'Outfit', sans-serif; font-weight: 400; }
+  .btn-book {
+    background: var(--clay); color: var(--white); border: none;
+    padding: 0.5rem 1.2rem; border-radius: 24px; font-size: 0.82rem;
+    font-weight: 600; cursor: pointer; transition: background 0.2s, transform 0.15s;
+    font-family: 'Outfit', sans-serif;
+  }
+  .btn-book:hover { background: var(--amber); transform: scale(1.04); }
+  .listing-rating { font-size: 0.78rem; color: var(--gold); margin-bottom: 0.5rem; }
+
+  /* ===== BOOKING MODAL ===== */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0; z-index: 200;
+    background: rgba(26,18,8,0.7); backdrop-filter: blur(6px);
+    align-items: center; justify-content: center; padding: 1rem;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--white); border-radius: var(--r);
+    width: 100%; max-width: 500px; max-height: 90svh;
+    overflow-y: auto; box-shadow: 0 20px 60px rgba(26,18,8,0.3);
+    animation: modalIn 0.35s ease;
+  }
+  @keyframes modalIn {
+    from { opacity: 0; transform: scale(0.93) translateY(20px); }
+    to   { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .modal-header {
+    background: var(--forest); padding: 1.4rem 1.6rem;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .modal-title {
+    font-family: 'Playfair Display', serif; color: var(--gold);
+    font-size: 1.3rem; font-weight: 700;
+  }
+  .modal-close {
+    background: none; border: none; color: var(--white);
+    font-size: 1.5rem; cursor: pointer; line-height: 1;
+    transition: color 0.2s;
+  }
+  .modal-close:hover { color: var(--gold); }
+  .modal-body { padding: 1.6rem; }
+  .modal-item-name {
+    font-family: 'Playfair Display', serif; font-size: 1.4rem;
+    font-weight: 700; margin-bottom: 0.3rem;
+  }
+  .modal-item-desc { font-size: 0.9rem; color: #6b5a44; margin-bottom: 1.4rem; line-height: 1.6; }
+  .form-group { margin-bottom: 1.1rem; }
+  .form-group label {
+    display: block; font-size: 0.82rem; font-weight: 600;
+    margin-bottom: 0.4rem; color: var(--dark); letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    width: 100%; padding: 0.75rem 1rem;
+    border: 2px solid var(--smoke); border-radius: var(--r-sm);
+    font-size: 0.95rem; font-family: 'Outfit', sans-serif;
+    background: var(--cream); color: var(--dark);
+    transition: border-color 0.2s;
+    outline: none;
+  }
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus { border-color: var(--clay); }
+  .form-group textarea { resize: vertical; min-height: 90px; }
+  .modal-total {
+    background: var(--smoke); border-radius: var(--r-sm);
+    padding: 1rem; margin-bottom: 1.2rem;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .modal-total-label { font-size: 0.9rem; font-weight: 500; }
+  .modal-total-price {
+    font-family: 'Playfair Display', serif; font-size: 1.4rem;
+    font-weight: 900; color: var(--clay);
+  }
+  .btn-submit {
+    width: 100%; background: var(--clay); color: var(--white);
+    border: none; padding: 1rem; border-radius: 50px;
+    font-size: 1rem; font-weight: 700; cursor: pointer;
+    font-family: 'Outfit', sans-serif; letter-spacing: 0.04em;
+    transition: background 0.2s, transform 0.15s;
+  }
+  .btn-submit:hover { background: var(--amber); transform: translateY(-2px); }
+
+  /* ===== SUCCESS TOAST ===== */
+  .toast {
+    display: none; position: fixed; bottom: 2rem; left: 50%;
+    transform: translateX(-50%); z-index: 300;
+    background: var(--forest); color: var(--white);
+    padding: 1rem 2rem; border-radius: 50px;
+    font-size: 0.95rem; font-weight: 500;
+    box-shadow: 0 8px 30px rgba(26,18,8,0.3);
+    animation: toastIn 0.4s ease;
+    white-space: nowrap;
+  }
+  .toast.show { display: block; }
+  @keyframes toastIn {
+    from { opacity: 0; transform: translateX(-50%) translateY(20px); }
+    to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+  }
+
+  /* ===== EXPERIENCE SECTION ===== */
+  #experience { background: var(--forest); color: var(--white); }
+  #experience .section-title { color: var(--white); }
+  #experience .section-label { color: var(--gold); }
+  #experience .section-sub { color: rgba(255,255,255,0.75); }
+  .exp-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 1.2rem;
+  }
+  .exp-card {
+    background: rgba(255,255,255,0.07); border-radius: var(--r);
+    padding: 1.8rem 1.5rem; border: 1px solid rgba(255,255,255,0.1);
+    transition: background 0.3s, transform 0.3s;
+  }
+  .exp-card:hover { background: rgba(255,255,255,0.13); transform: translateY(-4px); }
+  .exp-icon { font-size: 2.4rem; margin-bottom: 1rem; }
+  .exp-title {
+    font-family: 'Playfair Display', serif; font-size: 1.15rem;
+    font-weight: 700; margin-bottom: 0.5rem; color: var(--gold);
+  }
+  .exp-desc { font-size: 0.88rem; color: rgba(255,255,255,0.75); line-height: 1.65; }
+
+  /* ===== ABOUT / MAP ===== */
+  #about { background: var(--cream); }
+  .about-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 3rem;
+    align-items: center;
+  }
+  @media (max-width: 700px) { .about-grid { grid-template-columns: 1fr; } }
+  .about-img {
+    width: 100%; border-radius: var(--r);
+    box-shadow: 0 8px 30px var(--shadow);
+    object-fit: cover; aspect-ratio: 4/3;
+  }
+  .about-list { list-style: none; margin-top: 1.2rem; }
+  .about-list li {
+    display: flex; gap: 0.8rem; align-items: flex-start;
+    margin-bottom: 0.9rem; font-size: 0.95rem; line-height: 1.6;
+  }
+  .about-list li span:first-child { font-size: 1.3rem; flex-shrink: 0; }
+
+  /* ===== TESTIMONIALS ===== */
+  #reviews { background: var(--smoke); }
+  .review-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1.2rem;
+  }
+  .review-card {
+    background: var(--white); border-radius: var(--r);
+    padding: 1.5rem; box-shadow: 0 2px 14px var(--shadow);
+  }
+  .review-stars { color: var(--gold); font-size: 1.1rem; margin-bottom: 0.7rem; }
+  .review-text { font-size: 0.9rem; line-height: 1.65; color: #5a4a34; margin-bottom: 1rem; font-style: italic; }
+  .review-author { display: flex; align-items: center; gap: 0.8rem; }
+  .review-avatar {
+    width: 42px; height: 42px; border-radius: 50%; object-fit: cover;
+    border: 2px solid var(--amber);
+  }
+  .review-name { font-weight: 600; font-size: 0.9rem; }
+  .review-country { font-size: 0.76rem; color: #888; }
+
+  /* ===== CTA BANNER ===== */
+  .cta-banner {
+    background:
+      linear-gradient(135deg, rgba(196,98,45,0.92), rgba(45,74,62,0.95)),
+      url('https://images.unsplash.com/photo-1578836537282-3171d77f8632?w=1200&q=80') center/cover no-repeat;
+    padding: 5rem 1.5rem; text-align: center; color: var(--white);
+  }
+  .cta-banner h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 5vw, 3rem); font-weight: 900;
+    margin-bottom: 1rem;
+  }
+  .cta-banner p { font-size: 1.05rem; opacity: 0.85; max-width: 500px; margin: 0 auto 2rem; }
+
+  /* ===== FOOTER ===== */
+  footer {
+    background: var(--dark); color: rgba(255,255,255,0.7);
+    padding: 3rem 1.5rem 2rem;
+  }
+  .footer-inner {
+    max-width: 1100px; margin: 0 auto;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 2rem; margin-bottom: 2rem;
+  }
+  .footer-brand .nav-logo { display: block; margin-bottom: 0.8rem; font-size: 1.4rem; }
+  .footer-brand p { font-size: 0.85rem; line-height: 1.7; }
+  .footer-col h4 {
+    color: var(--white); font-size: 0.82rem; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.12em;
+    margin-bottom: 1rem;
+  }
+  .footer-col a {
+    display: block; color: rgba(255,255,255,0.6); text-decoration: none;
+    font-size: 0.88rem; margin-bottom: 0.5rem; transition: color 0.2s;
+  }
+  .footer-col a:hover { color: var(--gold); }
+  .footer-bottom {
+    border-top: 1px solid rgba(255,255,255,0.1);
+    padding-top: 1.5rem; text-align: center;
+    font-size: 0.82rem; color: rgba(255,255,255,0.4);
+    max-width: 1100px; margin: 0 auto;
+  }
+
+  /* ===== HIDDEN LISTING ITEMS ===== */
+  .listing-card.hidden { display: none; }
+
+  /* ===== SCROLLBAR ===== */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--smoke); }
+  ::-webkit-scrollbar-thumb { background: var(--bark); border-radius: 3px; }
+
+  /* ===== RESPONSIVE NAV TOGGLE ===== */
+  @media (max-width: 760px) {
+    .nav-menu { display: none; }
+    .hamburger { display: flex; }
+  }
+
+  /* ===== QUANTITY CONTROLS ===== */
+  .qty-control {
+    display: flex; align-items: center; gap: 0.8rem; margin-top: 0.5rem;
+  }
+  .qty-btn {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: var(--smoke); border: 2px solid var(--clay);
+    color: var(--clay); font-size: 1.2rem; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; transition: background 0.2s;
+  }
+  .qty-btn:hover { background: var(--clay); color: var(--white); }
+  .qty-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem; font-weight: 700; min-width: 28px; text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-symbol">🌿</div>
+  <p class="loader-text">Discovering Harare…</p>
+</div>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#">Harare<span>Heritage</span></a>
+  <div class="nav-menu">
+    <a href="#explore">Explore</a>
+    <a href="#listings">Shop & Book</a>
+    <a href="#experience">Experiences</a>
+    <a href="#about">About</a>
+    <a href="#reviews">Reviews</a>
+  </div>
+  <button class="hamburger" id="hamburger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+<div class="mobile-nav" id="mobileNav">
+  <a href="#explore">🗺 Explore</a>
+  <a href="#listings">🛒 Shop & Book</a>
+  <a href="#experience">✨ Experiences</a>
+  <a href="#about">ℹ About</a>
+  <a href="#reviews">⭐ Reviews</a>
+</div>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <span class="hero-badge">🇿🇼 Zimbabwe's Cultural Heart</span>
+  <h1>Discover<br><em>Harare's</em><br>True Heritage</h1>
+  <p>Immerse yourself in traditional foods, spiritual healers, dried market treasures and the living culture of Zimbabwe's vibrant capital.</p>
+  <div class="hero-ctas">
+    <a class="btn-primary" href="#listings">🛒 Browse &amp; Book</a>
+    <a class="btn-outline" href="#explore">Explore Categories</a>
+  </div>
+  <div class="hero-stats">
+    <div class="stat">
+      <div class="stat-num">80+</div>
+      <div class="stat-label">Experiences</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">4.9★</div>
+      <div class="stat-label">Avg Rating</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">2K+</div>
+      <div class="stat-label">Tourists Served</div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPLORE CATEGORIES -->
+<section id="explore">
+  <div class="container">
+    <span class="section-label">What's Waiting For You</span>
+    <h2 class="section-title">Explore Categories</h2>
+    <p class="section-sub">From sacred healing traditions to spicy street feasts — Harare's heritage is yours to discover.</p>
+    <div class="cat-grid">
+      <div class="cat-card featured" onclick="filterListings('food')">
+        <img src="https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=900&q=80" alt="Traditional Foods" loading="lazy" />
+        <div class="cat-overlay">
+          <div class="cat-icon">🍲</div>
+          <div class="cat-name">Traditional Foods</div>
+          <div class="cat-count">24 items available</div>
+        </div>
+      </div>
+      <div class="cat-card" onclick="filterListings('spiritual')">
+        <img src="https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=700&q=80" alt="Spiritual Healers" loading="lazy" />
+        <div class="cat-overlay">
+          <div class="cat-icon">🌀</div>
+          <div class="cat-name">Spiritual Healers</div>
+          <div class="cat-count">12 practitioners</div>
+        </div>
+      </div>
+      <div class="cat-card" onclick="filterListings('dried')">
+        <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=700&q=80" alt="Dried & Market Foods" loading="lazy" />
+        <div class="cat-overlay">
+          <div class="cat-icon">🌾</div>
+          <div class="cat-name">Dried &amp; Market Foods</div>
+          <div class="cat-count">35 products</div>
+        </div>
+      </div>
+      <div class="cat-card" onclick="filterListings('tour')">
+        <img src="https://images.unsplash.com/photo-1488085061387-422e29b40080?w=700&q=80" alt="Heritage Tours" loading="lazy" />
+        <div class="cat-overlay">
+          <div class="cat-icon">🏛</div>
+          <div class="cat-name">Heritage Tours</div>
+          <div class="cat-count">9 guided tours</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LISTINGS -->
+<section id="listings">
+  <div class="container">
+    <span class="section-label">Browse &amp; Book</span>
+    <h2 class="section-title">Everything Heritage</h2>
+    <p class="section-sub">Book an experience, buy traditional products or schedule a session — all in one place.</p>
+    <div class="filter-bar">
+      <button class="filter-btn active" onclick="filterListings('all', this)">All</button>
+      <button class="filter-btn" onclick="filterListings('food', this)">🍲 Traditional Food</button>
+      <button class="filter-btn" onclick="filterListings('spiritual', this)">🌀 Spiritual</button>
+      <button class="filter-btn" onclick="filterListings('dried', this)">🌾 Dried &amp; Market</button>
+      <button class="filter-btn" onclick="filterListings('tour', this)">🏛 Tours</button>
+    </div>
+    <div class="listings-grid" id="listingsGrid">
+
+      <!-- FOOD -->
+      <div class="listing-card" data-category="food">
+        <img class="listing-img" src="https://images.unsplash.com/photo-1512058564366-18510be2db19?w=600&q=80" alt="Sadza ne Nyama" loading="lazy" />
+        <div class="listing-body">
+          <span class="listing-tag food">Traditional Food</span>
+          <div class="listing-rating">★★★★★</div>
+          <div class="listing-name">Sadza ne Nyama Dinner</div>
+          <div class="listing-desc">Authentic sadza with slow-cooked beef stew prepared by a local family in the Mbare community. A meal you will never forget.</div>
+          <div class="listing-footer">
+            <div class="listing-price">$8 <span>/ person</span></div>
+            <button class="btn-book" onclick="openModal('Sadza ne Nyama Dinner','Authentic sadza with slow-cooked beef stew by a local Mbare family.','$8','food')">Book Now</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="listing-card" data-category="food">
+        <img class="listing-img" src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=600&q=80" alt="Mopane Worms" loading="lazy" />
+        <div class="listing-body">
+          <span class="listing-tag food">Traditional Food</span>
+          <div class="listing-rating">★★★★☆</div>
+          <div class="listing-name">Mopane Worms &amp; Greens</div>
+          <div class="listing-desc">A Zimbabwean delicacy — crispy mopane worms served with muriwo unodya nemafuta. A brave and rewarding experience.</div>
+          <div class="listing-footer">
+            <div class="listing-price">$6 <span>/ serving</span></div>
+            <button class="btn-book" onclick="openModal('Mopane Worms & Greens','Crispy mopane worms with muriwo — a true Zimbabwean delicacy.','$6','food')">Order Now</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="listing-card" data-category="food">
+        <img class="listing-img" src="https://images.unsplash.com/photo-1476224203421-9ac39bcb3327?w=600&q=80" alt="Cooking Class" loading="lazy" />
+        <div class="listing-body">
+          <span class="listing-tag food">Traditional Food</span>
+          <div class="listing-rating">★★★★★</div>
+          <div class="listing-name">Traditional Cooking Class</div>
+          <div class="listing-desc">Learn to cook nhopi (pumpkin), muriwo, and sadza from scratch with a seasoned Gogo (grandmother) in her village kitchen.</div>
+          <div class="listing-footer">
+            <div class="listing-price">$25 <span>/ person</span></div>
+            <button class="btn-book" onclick="openModal('Traditional Cooking Class','Cook nhopi, muriwo, and sadza with a seasoned Gogo in her village kitchen.','$25','food')">Book Class</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SPIRITUAL -->
+      <div class="listing-card" data-category="spiritual">
+        <img class="listing-img" src="https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?w=600&q=80" alt="N'anga Consultation" loading="lazy" />
+        <div class="listing-body">
+          <span class="listing-tag spiritual">Spiritual</span>
+          <div class="listing-rating">★★★★★</div>
+          <div class="listing-name">N'anga Consultation</div>
+          <div class="listing-desc">A private session with a traditional healer (n'anga) for spiritual guidance, ancestral communication, and herbal remedies.</div>
+          <div class="listing-footer">
+            <div class="listing-price">$40 <span>/ session</span></div>
+            <button class="btn-book" onclick="openModal('N\'anga Consultation','Private session with a traditional healer for spiritual guidance and ancestral communication.','$40','spiritual')">Book Session</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="listing-card" data-category="spiritual">
+        <img class="listing-img" src="https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?w=600&q=80" alt="Bira Ceremony" loading="lazy" />
+        <div class="listing-body">
+          <span class="listing-tag spiritual">Spiritual</span>
+          <div class="listing-rating">★★★★★</div>
+          <div class="listing-name">Bira Ceremony Experience</div>
+          <div class="listing-desc">Witness a sacred ancestral spirit ceremony with drumming, dancing, and storytelling — a profound window into Shona spirituality.</div>
+          <div class="listing-footer">
+            <div class="listing-price">$35 <span>/ person</span></div>
+            <button class="btn-book" onclick="openModal('Bira Ceremony Experience','Sacred ancestral spirit ceremony with drumming, dancing and storytelling.','$35','spiritual')">Book Now</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="listing-card" data-category="spiritual">
+        <img class="listing-img" src="https://images.unsplash.com/photo-1527525443983-6e60c75fff46?w=600&q=80" alt="Herbal Medicine Tour" loading="lazy" />
+        <div class="listing-body">
+          <span class="listing-tag spiritual">Spiritual</span>
+          <div class="listing-rating">★★★★☆</div>
+          <div class="listing-name">Herbal Medicine Walk</div>
+          <div class="listing-desc">A guided bush walk with a traditional healer learning about medicinal plants, roots, and bark used in Zimbabwean healing.</div>
+          <div class="listing-footer">
+            <div class="listing-price">$20 <span>/ person</span></div>
+            <button class="btn-book" onclick="openModal('Herbal Medicine Walk','Guided bush walk learning about medicinal plants, roots, and bark with a traditional healer.','$20','spiritual')">Book Walk</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- DRIED -->
+      <div class="listing-card" data-category="dried">
+        <img class="listing-img" src="https://images.unsplash.com/photo-1596040033229-a9821ebd058d?w=600&q=80" alt="Dried Fruits" loading="lazy" />
+        <div class="listing-body">
+          <span class="listing-tag dried">Dried &amp; Market</span>
+          <div class="listing-rating">★★★★★</div>
+          <div class="listing-name">Sun-Dried Fruit Basket</div>
+          <div class="listing-desc">A handpicked assortment of sun-dried mazhanje, masau, and hwahwa sourced directly from rural cooperatives in Mashonaland.</div>
+          <div class="listing-footer">
+            <div class="listing-price">$12 <span>/ basket</span></div>
+            <button class="btn-book" onclick="openModal('Sun-Dried Fruit Basket','Assortment of sun-dried mazhanje, masau, and hwahwa from Mashonaland cooperatives.','$12','dried')">Buy Now</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="listing-card" data-category="dried">
+        <img class="listing-img" src="https://images.unsplash.com/photo-1586201375761-83865001e31c?w=600&q=80" alt="Dried Vegetables" loading="lazy" />
+        <div class="listing-body">
+          <span class="listing-tag dried">Dried &amp; Market</span>
+          <div class="listing-rating">★★★★☆</div>
+          <div class="listing-name">Dried Vegetables Pack</div>
+          <div class="listing-desc">Traditional chibwabwa (pumpkin leaves), derere (okra), and matemba dried and packed. Takes the taste of Zimbabwe anywhere.</div>
+          <div class="listing-footer">
+            <div class="listing-price">$9 <span>/ pack</span></div>
+            <button class="btn-book" onclick="openModal('Dried Vegetables Pack','Chibwabwa, derere, and matemba dried and packed — true taste of Zimbabwe.','$9','dried')">Buy Now</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="listing-card" data-category="dried">
+        <img class="listing-img" src="https://images.unsplash.com/photo-1542223189-67a03fa0f0bd?w=600&q=80" alt="Mbare Market Tour" loading="lazy" />
+        <div class="listing-body">
+          <span class="listing-tag dried">Dried &amp; Market</span>
+          <div class="listing-rating">★★★★★</div>
+          <div class="listing-name">Mbare Musika Market Tour</div>
+          <div class="listing-desc">A guided walk through Africa's largest open-air market. Taste, buy and learn about dried goods, grains and indigenous herbs.</div>
+          <div class="listing-footer">
+            <div class="listing-price">$18 <span>/ person</span></div>
+            <button class="btn-book" onclick="openModal('Mbare Musika Market Tour','Guided walk through Africa\'s largest open-air market — taste, buy, and learn.','$18','dried')">Book Tour</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TOURS -->
+      <div class="listing-card" data-category="tour">
+        <img class="listing-img" src="https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=600&q=80" alt="Great Zimbabwe" loading="lazy" />
+        <div class="listing-body">
+          <span class="listing-tag">Heritage Tour</span>
+          <div class="listing-rating">★★★★★</div>
+          <div class="listing-name">Great Zimbabwe Day Trip</div>
+          <div class="listing-desc">A full-day trip to the Great Zimbabwe Ruins — UNESCO World Heritage Site and the birthplace of Zimbabwe's identity.</div>
+          <div class="listing-footer">
+            <div class="listing-price">$65 <span>/ person</span></div>
+            <button class="btn-book" onclick="openModal('Great Zimbabwe Day Trip','Full-day trip to the Great Zimbabwe Ruins — UNESCO World Heritage Site.','$65','tour')">Book Trip</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="listing-card" data-category="tour">
+        <img class="listing-img" src="https://images.unsplash.com/photo-1580060839134-75a5edca2e99?w=600&q=80" alt="City Heritage Walk" loading="lazy" />
+        <div class="listing-body">
+          <span class="listing-tag">Heritage Tour</span>
+          <div class="listing-rating">★★★★☆</div>
+          <div class="listing-name">Harare Heritage Walk</div>
+          <div class="listing-desc">Explore colonial buildings, liberation statues, the National Gallery and hidden art spaces in the heart of Harare's CBD.</div>
+          <div class="listing-footer">
+            <div class="listing-price">$15 <span>/ person</span></div>
+            <button class="btn-book" onclick="openModal('Harare Heritage Walk','Colonial buildings, liberation statues, the National Gallery and hidden art spaces.','$15','tour')">Book Walk</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="listing-card" data-category="tour">
+        <img class="listing-img" src="https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?w=600&q=80" alt="Village Homestay" loading="lazy" />
+        <div class="listing-body">
+          <span class="listing-tag">Heritage Tour</span>
+          <div class="listing-rating">★★★★★</div>
+          <div class="listing-name">Village Homestay Experience</div>
+          <div class="listing-desc">Stay overnight in a traditional Shona village, eat around the fire, hear folk tales and wake up to rural Zimbabwe at its most authentic.</div>
+          <div class="listing-footer">
+            <div class="listing-price">$55 <span>/ night</span></div>
+            <button class="btn-book" onclick="openModal('Village Homestay Experience','Overnight in a traditional Shona village with fire, folk tales, and authentic food.','$55','tour')">Book Stay</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="container">
+    <span class="section-label">Why Choose Us</span>
+    <h2 class="section-title">The Harare Heritage Difference</h2>
+    <p class="section-sub">Every experience is curated, community-driven and genuinely Zimbabwean.</p>
+    <div class="exp-grid">
+      <div class="exp-card">
+        <div class="exp-icon">🤝</div>
+        <div class="exp-title">Community First</div>
+        <div class="exp-desc">Every booking directly pays local families, healers, and market vendors. Tourism that truly gives back.</div>
+      </div>
+      <div class="exp-card">
+        <div class="exp-icon">🌿</div>
+        <div class="exp-title">100% Authentic</div>
+        <div class="exp-desc">No tourist traps — real ceremonies, real food, real healers. If it isn't genuine, it isn't on our platform.</div>
+      </div>
+      <div class="exp-card">
+        <div class="exp-icon">📱</div>
+        <div class="exp-title">Instant Confirmation</div>
+        <div class="exp-desc">Book in seconds and receive an instant WhatsApp and email confirmation with all details.</div>
+      </div>
+      <div class="exp-card">
+        <div class="exp-icon">🛡</div>
+        <div class="exp-title">Safe &amp; Guided</div>
+        <div class="exp-desc">All experiences are vetted and include a bilingual Shona-English guide at no extra cost.</div>
+      </div>
+      <div class="exp-card">
+        <div class="exp-icon">🚐</div>
+        <div class="exp-title">Free Pickup</div>
+        <div class="exp-desc">We collect tourists from any Harare hotel or guesthouse for all full-day experiences.</div>
+      </div>
+      <div class="exp-card">
+        <div class="exp-icon">♻️</div>
+        <div class="exp-title">Eco-Conscious</div>
+        <div class="exp-desc">Our market and dried goods are packaged in biodegradable material harvested sustainably.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="container">
+    <div class="about-grid">
+      <div>
+        <span class="section-label">Our Story</span>
+        <h2 class="section-title">Born From Harare's Heartbeat</h2>
+        <p class="section-sub">Harare Heritage was founded to bridge the gap between curious travellers and the rich living culture that thrives in Zimbabwe's capital — often hidden from ordinary tourist routes.</p>
+        <ul class="about-list">
+          <li><span>🏠</span><span>Based in Mbare — Harare's oldest and most culturally vibrant township, home to Africa's biggest open-air market.</span></li>
+          <li><span>👵</span><span>We work with over 60 local grandmothers, healers, and market traders who have preserved these traditions for generations.</span></li>
+          <li><span>🌍</span><span>Tourists from 45+ countries have experienced Harare's heritage through our platform since 2021.</span></li>
+          <li><span>💚</span><span>10% of every booking funds the Harare Heritage Youth Education Fund — keeping culture alive for the next generation.</span></li>
+        </ul>
+      </div>
+      <div>
+        <img class="about-img" src="https://images.unsplash.com/photo-1596040033229-a9821ebd058d?w=700&q=80" alt="Harare market" loading="lazy" />
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REVIEWS -->
+<section id="reviews">
+  <div class="container">
+    <span class="section-label">Visitor Stories</span>
+    <h2 class="section-title">What Tourists Say</h2>
+    <p class="section-sub">Real words from real travellers who discovered Harare's living heritage.</p>
+    <div class="review-grid">
+      <div class="review-card">
+        <div class="review-stars">★★★★★</div>
+        <p class="review-text">"The n'anga consultation was the most profound experience of my entire Africa trip. Completely genuine and deeply moving. I cried."</p>
+        <div class="review-author">
+          <img class="review-avatar" src="https://i.pravatar.cc/80?img=47" alt="Sarah" />
+          <div><div class="review-name">Sarah M.</div><div class="review-country">🇬🇧 United Kingdom</div></div>
+        </div>
+      </div>
+      <div class="review-card">
+        <div class="review-stars">★★★★★</div>
+        <p class="review-text">"Mbare market tour was mind-blowing. Our guide knew every vendor personally. The dried masau fruit I bought is still on my kitchen shelf."</p>
+        <div class="review-author">
+          <img class="review-avatar" src="https://i.pravatar.cc/80?img=12" alt="Kofi" />
+          <div><div class="review-name">Kofi A.</div><div class="review-country">🇬🇭 Ghana</div></div>
+        </div>
+      </div>
+      <div class="review-card">
+        <div class="review-stars">★★★★★</div>
+        <p class="review-text">"Cooking sadza with Gogo was absolute magic. She barely spoke English, I barely spoke Shona, and we laughed the entire afternoon."</p>
+        <div class="review-author">
+          <img class="review-avatar" src="https://i.pravatar.cc/80?img=31" alt="Lucas" />
+          <div><div class="review-name">Lucas V.</div><div class="review-country">🇧🇷 Brazil</div></div>
+        </div>
+      </div>
+      <div class="review-card">
+        <div class="review-stars">★★★★☆</div>
+        <p class="review-text">"Booked the Bira ceremony experience — nothing could have prepared me for the intensity and beauty of it. Spiritual, musical, unforgettable."</p>
+        <div class="review-author">
+          <img class="review-avatar" src="https://i.pravatar.cc/80?img=22" alt="Priya" />
+          <div><div class="review-name">Priya S.</div><div class="review-country">🇮🇳 India</div></div>
+        </div>
+      </div>
+      <div class="review-card">
+        <div class="review-stars">★★★★★</div>
+        <p class="review-text">"Village homestay — I woke up to cattle sounds, a wood fire, and the most delicious nhopi I've ever tasted. Worth every penny."</p>
+        <div class="review-author">
+          <img class="review-avatar" src="https://i.pravatar.cc/80?img=60" alt="Nina" />
+          <div><div class="review-name">Nina R.</div><div class="review-country">🇩🇪 Germany</div></div>
+        </div>
+      </div>
+      <div class="review-card">
+        <div class="review-stars">★★★★★</div>
+        <p class="review-text">"Fast booking, instant WhatsApp reply, picked up on time. Great Zimbabwe day trip was flawless. This app made my whole Harare trip."</p>
+        <div class="review-author">
+          <img class="review-avatar" src="https://i.pravatar.cc/80?img=55" alt="James" />
+          <div><div class="review-name">James O.</div><div class="review-country">🇺🇸 USA</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA BANNER -->
+<div class="cta-banner">
+  <h2>Ready to Experience Real Zimbabwe?</h2>
+  <p>Join thousands of tourists who've discovered Harare's living heritage — book your first experience today.</p>
+  <a class="btn-primary" href="#listings" style="display:inline-flex;">🌿 Browse All Experiences</a>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <a class="nav-logo" href="#">Harare<span>Heritage</span></a>
+      <p>Zimbabwe's premier heritage tourism platform — connecting curious travellers with authentic local culture, food, and healing traditions since 2021.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Explore</h4>
+      <a href="#listings">Traditional Foods</a>
+      <a href="#listings">Spiritual Healers</a>
+      <a href="#listings">Dried &amp; Market Goods</a>
+      <a href="#listings">Heritage Tours</a>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <a href="#about">Our Story</a>
+      <a href="#reviews">Testimonials</a>
+      <a href="#">Partner With Us</a>
+      <a href="#">Youth Fund</a>
+    </div>
+    <div class="footer-col">
+      <h4>Contact</h4>
+      <a href="mailto:hello@harareheritage.co.zw">hello@harareheritage.co.zw</a>
+      <a href="tel:+2637712345678">+263 77 123 45678</a>
+      <a href="#">WhatsApp Us</a>
+      <a href="#">Mbare, Harare, Zimbabwe</a>
+    </div>
+  </div>
+  <div class="footer-bottom">© 2025 Harare Heritage. Proudly Zimbabwean. All rights reserved.</div>
+</footer>
+
+<!-- BOOKING MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Book / Order</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-item-name" id="modalItemName"></div>
+      <div class="modal-item-desc" id="modalItemDesc"></div>
+      <div class="form-group">
+        <label>Your Full Name</label>
+        <input type="text" id="bookName" placeholder="e.g. James Okafor" />
+      </div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="bookEmail" placeholder="your@email.com" />
+      </div>
+      <div class="form-group">
+        <label>Phone / WhatsApp</label>
+        <input type="tel" id="bookPhone" placeholder="+1 555 000 0000" />
+      </div>
+      <div class="form-group">
+        <label>Preferred Date</label>
+        <input type="date" id="bookDate" />
+      </div>
+      <div class="form-group">
+        <label>Quantity / Guests</label>
+        <div class="qty-control">
+          <button class="qty-btn" onclick="changeQty(-1)">−</button>
+          <span class="qty-num" id="qtyDisplay">1</span>
+          <button class="qty-btn" onclick="changeQty(1)">+</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Special Requests</label>
+        <textarea id="bookNotes" placeholder="Any dietary needs, accessibility requirements, or questions…"></textarea>
+      </div>
+      <div class="modal-total">
+        <span class="modal-total-label">Total Cost</span>
+        <span class="modal-total-price" id="modalTotalPrice">$0</span>
+      </div>
+      <button class="btn-submit" onclick="submitBooking()">✅ Confirm Booking</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+  // LOADER
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      document.getElementById('loader').classList.add('hidden');
+    }, 1200);
+  });
+
+  // HAMBURGER MENU
+  const hamburger = document.getElementById('hamburger');
+  const mobileNav = document.getElementById('mobileNav');
+  hamburger.addEventListener('click', () => {
+    mobileNav.classList.toggle('open');
+  });
+  mobileNav.querySelectorAll('a').forEach(a => {
+    a.addEventListener('click', () => mobileNav.classList.remove('open'));
+  });
+
+  // FILTER LISTINGS
+  function filterListings(cat, btn) {
+    const cards = document.querySelectorAll('.listing-card');
+    cards.forEach(c => {
+      if (cat === 'all' || c.dataset.category === cat) {
+        c.classList.remove('hidden');
+      } else {
+        c.classList.add('hidden');
+      }
+    });
+    if (btn) {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+    if (cat !== 'all') {
+      document.getElementById('listings').scrollIntoView({ behavior: 'smooth' });
+    }
+  }
+
+  // MODAL STATE
+  let currentBasePrice = 0;
+  let currentQty = 1;
+
+  function openModal(name, desc, price, type) {
+    document.getElementById('modalItemName').textContent = name;
+    document.getElementById('modalItemDesc').textContent = desc;
+    const numericPrice = parseFloat(price.replace('$', ''));
+    currentBasePrice = numericPrice;
+    currentQty = 1;
+    document.getElementById('qtyDisplay').textContent = 1;
+    updateTotal();
+    // Set min date to tomorrow
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    document.getElementById('bookDate').min = tomorrow.toISOString().split('T')[0];
+    document.getElementById('bookDate').value = '';
+    document.getElementById('bookName').value = '';
+    document.getElementById('bookEmail').value = '';
+    document.getElementById('bookPhone').value = '';
+    document.getElementById('bookNotes').value = '';
+    document.getElementById('modalOverlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal() {
+    document.getElementById('modalOverlay').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  function changeQty(delta) {
+    currentQty = Math.max(1, currentQty + delta);
+    document.getElementById('qtyDisplay').textContent = currentQty;
+    updateTotal();
+  }
+
+  function updateTotal() {
+    document.getElementById('modalTotalPrice').textContent = '$' + (currentBasePrice * currentQty).toFixed(0);
+  }
+
+  // Close modal on overlay click
+  document.getElementById('modalOverlay').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+
+  // SUBMIT BOOKING
+  function submitBooking() {
+    const name = document.getElementById('bookName').value.trim();
+    const email = document.getElementById('bookEmail').value.trim();
+    const phone = document.getElementById('bookPhone').value.trim();
+    const date = document.getElementById('bookDate').value;
+    const item = document.getElementById('modalItemName').textContent;
+    const total = document.getElementById('modalTotalPrice').textContent;
+
+    if (!name || !email || !phone || !date) {
+      showToast('⚠️ Please fill in all required fields.');
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      showToast('⚠️ Please enter a valid email address.');
+      return;
+    }
+
+    closeModal();
+    showToast(`✅ Booking confirmed! Check your email for details on "${item}" — ${total} total.`);
+  }
+
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 5000);
+  }
+
+  // SCROLL ANIMATION (IntersectionObserver)
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.style.opacity = '1';
+        e.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.listing-card, .exp-card, .review-card, .cat-card').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(30px)';
+    el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>
